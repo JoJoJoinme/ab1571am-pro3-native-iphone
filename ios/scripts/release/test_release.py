@@ -16,7 +16,7 @@ import testflight as tf
 
 TEAM = "E123SAMPLE"
 ID = tf.DEFAULT_ID
-IDS = (ID, "1.11.0", "24")
+IDS = (ID, "1.14.1", "24")
 UUID = "00000000-1234-1234-1234-1234567890ab"
 VALID = {"expired": False, "processing": "VALID", "audience": "INTERNAL_ONLY",
          "internal": "READY_FOR_BETA_TESTING"}

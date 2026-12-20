@@ -301,7 +301,7 @@ final class TransferTests: XCTestCase {
     }
 
     @MainActor func testCatalogTransferNoArchiveAndOneCommit() async throws {
-        for mode in ["mixed", "other", "low", "lost"] {
+        for mode in ["mixed", "other", "low", "lost", "storage-denied"] {
             let (link, _) = try fixture(.popup, from: .original)
             link.peerVersion = "V310.1.865.12"
             link.charge = [mode == "low" ? 20 : 21, 47]
@@ -322,7 +322,23 @@ final class TransferTests: XCTestCase {
             XCTAssertEqual(link.dspReads, 0)
             XCTAssertNil(link.calls[0x403])
             XCTAssertTrue(link.modes.isEmpty)
-            try await session.stage(confirmed: .popup, foreground: { true })
+            if mode == "storage-denied" {
+                do {
+                    try await session.stage(confirmed: .popup, foreground: { true }, beforeWrite: { _ in
+                        throw WorkflowError("storage unavailable")
+                    })
+                    XCTFail("Staging must stop when the receipt cannot be persisted")
+                } catch {
+                    XCTAssertTrue(link.modes.isEmpty)
+                    XCTAssertNil(link.calls[0x1c11])
+                }
+                continue
+            }
+            var reserved: PendingInstallation?
+            try await session.stage(confirmed: .popup, foreground: { true }, beforeWrite: { proof in
+                XCTAssertTrue(link.modes.isEmpty)
+                reserved = proof
+            })
             XCTAssertEqual(link.confirmed.map(\.count), [6608, 6608])
             var receipt: PendingInstallation?
             if mode == "lost" { link.fault = "commit-lost" }
@@ -330,6 +346,7 @@ final class TransferTests: XCTestCase {
             catch { XCTAssertEqual(mode, "lost") }
             do { try await session.install(confirmed: .popup) { _ in XCTFail() }; XCTFail() } catch {}
             XCTAssertEqual(link.calls[0x1c11], 1)
+            XCTAssertEqual(receipt, reserved)
             let (after, _) = try fixture(.original, from: .popup)
             after.roleState = [0x101, 0x101]
             after.peerVersion = "V310.1.865.12"

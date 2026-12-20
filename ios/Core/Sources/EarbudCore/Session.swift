@@ -207,6 +207,7 @@ public struct PendingInstallation: Codable, Equatable, Sendable {
 
     public func stage(
         confirmed target: Firmware, foreground: @escaping @MainActor () -> Bool,
+        beforeWrite: (PendingInstallation) throws -> Void = { _ in },
         progress: OperationProgress = { _, _ in }
     ) async throws {
         try begin([.prepared])
@@ -227,6 +228,7 @@ public struct PendingInstallation: Codable, Equatable, Sendable {
                     current, expected: snapshot.continuity, beforeStage: true, snapshotKeys: snapshot.orderedBindings)
             }
             try checkLive()
+            try beforeWrite(PendingInstallation(target: target, bindings: plan.bindings, update: before.online))
             step = .writing
             try await wire.programPair(plan, source: current, foreground: foreground, progress: progress)
             try checkLive()

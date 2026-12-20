@@ -22,6 +22,20 @@ final class EarbudLabUITests: XCTestCase {
         }
         XCTAssertTrue(element.isHittable)
     }
+    @MainActor func testNativeUpdaterRoundTripWithoutBluetooth() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let update = app.buttons["native-pro3-update"]
+        XCTAssertTrue(update.waitForExistence(timeout: 25))
+        update.tap()
+        XCTAssertTrue(app.buttons["连接耳机"].waitForExistence(timeout: 20))
+        app.buttons["back-to-studio"].tap()
+        XCTAssertTrue(update.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        capture(app, "Studio with native Pro 3 update")
+    }
+
     @MainActor func testStudioHomeAndOfflineFirmware() {
         continueAfterFailure = false
         let app = XCUIApplication()

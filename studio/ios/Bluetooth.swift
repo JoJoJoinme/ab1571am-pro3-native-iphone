@@ -25,6 +25,7 @@ import UIKit
     private var fragments = [Data]()
     private var responseWrite = false
     private var active = false
+    var idle: Bool { !active && pending == nil && selected == nil && picker == nil }
     private func finish(_ value: Any? = true, _ error: String? = nil) {
         watchdog?.invalidate()
         watchdog = nil

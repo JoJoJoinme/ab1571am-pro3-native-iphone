@@ -11,7 +11,18 @@ struct HeliousStudioApp: App {
 }
 #endif
 struct Container: UIViewControllerRepresentable {
-    func makeUIViewController(context:Context)->StudioView { StudioView() }
+    var openUpdater: (() -> Void)? = nil
+    func makeUIViewController(context:Context)->StudioView {
+        let controller = StudioView()
+        controller.openUpdater = openUpdater
+        return controller
+    }
+    static func dismantleUIViewController(_ controller: StudioView, coordinator: ()) {
+        let scripts = controller.page?.configuration.userContentController
+        scripts?.removeScriptMessageHandler(forName: "studioBLE", contentWorld: .page)
+        scripts?.removeScriptMessageHandler(forName: "studioLock", contentWorld: .page)
+        controller.radio.stop()
+    }
     func updateUIViewController(_ controller:StudioView,context:Context) {}
 }
 
@@ -21,6 +32,16 @@ struct Container: UIViewControllerRepresentable {
     var site: LocalSite?
     var origin: URL?
     var locked = false
+    var openUpdater: (() -> Void)?
+    @objc private func switchToUpdater() {
+        guard !locked, radio.idle else {
+            let alert = UIAlertController(title: "请先断开 Studio 连接", message: "请等待当前操作结束，在 Studio 内断开耳机，再进入 Pro 3 原生升级。", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "好", style: .default))
+            present(alert, animated: true)
+            return
+        }
+        openUpdater?()
+    }
     private let launch = UILabel()
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -50,9 +71,27 @@ struct Container: UIViewControllerRepresentable {
         launch.translatesAutoresizingMaskIntoConstraints=false
         view.addSubview(launch)
         let safe=view.safeAreaLayoutGuide
+        var top = safe.topAnchor
+        if openUpdater != nil {
+            let update = UIButton(type: .system)
+            update.setTitle("Pro 3 弹窗版 R1 · 原生升级", for: .normal)
+            update.setImage(UIImage(systemName: "arrow.down.circle"), for: .normal)
+            update.accessibilityIdentifier = "native-pro3-update"
+            update.backgroundColor = .secondarySystemBackground
+            update.translatesAutoresizingMaskIntoConstraints = false
+            update.addTarget(self, action: #selector(switchToUpdater), for: .touchUpInside)
+            view.addSubview(update)
+            NSLayoutConstraint.activate([
+                update.topAnchor.constraint(equalTo: safe.topAnchor),
+                update.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+                update.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+                update.heightAnchor.constraint(equalToConstant: 46)
+            ])
+            top = update.bottomAnchor
+        }
         NSLayoutConstraint.activate([
             page.leadingAnchor.constraint(equalTo:safe.leadingAnchor),page.trailingAnchor.constraint(equalTo:safe.trailingAnchor),
-            page.topAnchor.constraint(equalTo:safe.topAnchor),page.bottomAnchor.constraint(equalTo:safe.bottomAnchor),
+            page.topAnchor.constraint(equalTo:top),page.bottomAnchor.constraint(equalTo:safe.bottomAnchor),
             launch.centerYAnchor.constraint(equalTo:safe.centerYAnchor),launch.centerXAnchor.constraint(equalTo:safe.centerXAnchor),
             launch.widthAnchor.constraint(lessThanOrEqualTo:safe.widthAnchor,constant:-40)
         ])

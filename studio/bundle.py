@@ -4,7 +4,7 @@ import hashlib, json, re, os, subprocess, time, concurrent.futures
 here=Path(__file__).resolve().parent
 out=here/'ios/Site'
 manifest=json.loads((here/'assets.json').read_text('utf8'))
-assert manifest['source']=='e482bed65e122eca2c1f2f9c7d2f7b606fcc23a0'
+assert manifest['source']=='5349e54ca81f546e5c98cb6530e92ad072e793ad'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def load(item):
     name,h=item

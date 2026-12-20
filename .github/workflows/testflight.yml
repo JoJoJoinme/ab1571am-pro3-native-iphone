@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
           repository: airpodsreplicas/airreps-studio
-          ref: e482bed65e122eca2c1f2f9c7d2f7b606fcc23a0
+          ref: 5349e54ca81f546e5c98cb6530e92ad072e793ad
           path: community
       - name: Verify the complete local Studio bundle
         if: inputs.mode != 'status'
@@ -101,7 +101,7 @@ jobs:
         with:
           persist-credentials: false
           repository: airpodsreplicas/airreps-studio
-          ref: e482bed65e122eca2c1f2f9c7d2f7b606fcc23a0
+          ref: 5349e54ca81f546e5c98cb6530e92ad072e793ad
           path: community
       - name: Verify the complete local Studio bundle
         if: inputs.mode != 'status'

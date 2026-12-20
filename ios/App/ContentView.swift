@@ -3,6 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
+    var returnToStudio: (() -> Void)? = nil
     @StateObject private var model = FirmwareModel()
     @Environment(\.scenePhase) private var scene
     @Environment(\.dynamicTypeSize) private var textSize
@@ -182,6 +183,13 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
+            if let returnToStudio, model.phase == .idle, !waiting {
+                Button(action: returnToStudio) {
+                    Image(systemName: "chevron.backward").frame(width: 36, height: 44)
+                }
+                .accessibilityLabel("返回 Studio")
+                .accessibilityIdentifier("back-to-studio")
+            }
             Image(systemName: "waveform").font(.headline).foregroundStyle(.white)
                 .frame(width: 34, height: 34).background(
                     Color.brand.gradient, in: RoundedRectangle(cornerRadius: 10))

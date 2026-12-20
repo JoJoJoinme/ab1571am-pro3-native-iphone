@@ -2,11 +2,17 @@
 
 ## 当前入口 · Helious Studio
 
-[主站](https://www.helious.xyz/pro3/)与 iOS 1.11.0（12）默认使用本站部署的 [AirReps Studio](https://github.com/airpodsreplicas/airreps-studio/tree/e482bed65e122eca2c1f2f9c7d2f7b606fcc23a0)。感谢 AirReps 公开项目源码。[上游许可](studio/AIRREPS-LICENSE)和[第三方声明](https://www.helious.xyz/pro3/NOTICE.txt)保留在项目和网站中。可先用[模拟耳机](https://www.helious.xyz/pro3/?demo=tb)查看操作界面。
+[主站](https://www.helious.xyz/pro3/)与 iOS 1.14.1（13）默认使用本站部署的 [AirReps Studio](https://github.com/airpodsreplicas/airreps-studio/tree/5349e54ca81f546e5c98cb6530e92ad072e793ad)。感谢 AirReps 公开项目源码。[上游许可](studio/AIRREPS-LICENSE)和[第三方声明](https://www.helious.xyz/pro3/NOTICE.txt)保留在项目和网站中。可先用[模拟耳机](https://www.helious.xyz/pro3/?demo=tb)查看操作界面。
 
 - iPhone 版沿用 EarbudLab 的应用标识，支持 iOS 16 及以上，通过 Core Bluetooth 连接低功耗蓝牙设备，无需另装浏览器。依赖经典蓝牙串口的型号仍需电脑。应用内置本次构建核对过的页面和固件目录，网站后续更新不会自动替换应用内的文件。
 - 如果上次升级已提交但还没复核，网站和 iOS 都保留原来的核验入口。请先检查双耳的实际状态，避免重复提交。旧版网页可从 [R1](https://www.helious.xyz/pro3/r1.html) 打开。
 - 下文的三份固定固件、原版回退、实机记录及旧版说明仅对应早期 Pro 3 项目。Studio 的目录项、模拟演示和旧版成功记录，都不能证明当前包在每个硬件批次上已经实测通过。
+
+### iPhone 上更新 Pro 3
+
+在 Studio 顶部点「Pro 3 弹窗版 R1 · 原生升级」。如已连接请先在 Studio 断开，再到原生助手里连接两耳，检查型号、电量和更新。该入口仅使用已核验的原生 Pro 3 包。其他机型和社区固件遵循各自的兼容性检查。
+
+应用在暂存前保存本机复核记录。遇到中断时，请重连原来的两耳，等待双耳读回确认。若状态无法确认，请停止操作并提交问题反馈。
 
 ### 在 Mac 上验证 iOS 构建
 
@@ -14,7 +20,7 @@
 
 ```sh
 git clone --no-checkout https://github.com/airpodsreplicas/airreps-studio.git community
-git -C community checkout --detach e482bed65e122eca2c1f2f9c7d2f7b606fcc23a0
+git -C community checkout --detach 5349e54ca81f546e5c98cb6530e92ad072e793ad
 python3 -B studio/bundle.py
 bash ios/scripts/build-mac.sh
 ```

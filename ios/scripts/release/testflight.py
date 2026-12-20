@@ -193,7 +193,7 @@ def inspect_files(paths, verified=()):
 def verify_site(files, read, prefix):
     """Accept only exact catalog members, including the bytes copied by Xcode."""
     expected = json.loads((ROOT.parent / "studio/mobile-assets.json").read_text(encoding="utf-8"))
-    require(len(expected) == 166, "Unexpected Studio resource count.")
+    require(len(expected) == 169, "Unexpected Studio resource count.")
     # Build archive and exported IPA have different prefixes. Do not accept
     # names from a second bundle, traversal paths or duplicate ZIP entries.
     members = [s for s in files if s.startswith(prefix) and not s.endswith("/")]
@@ -205,7 +205,7 @@ def verify_site(files, read, prefix):
         require(hashlib.sha256(read(prefix + name)).hexdigest() == digest, "Studio resource checksum mismatch.")
     allowed = {prefix + n for n in expected if n.endswith((".bin", ".up")) and
                n.startswith(("firmware/", "official/"))}
-    require(len(allowed) == 87, "Unexpected firmware set.")
+    require(len(allowed) == 89, "Unexpected firmware set.")
     inspect_files(files, allowed)
 
 

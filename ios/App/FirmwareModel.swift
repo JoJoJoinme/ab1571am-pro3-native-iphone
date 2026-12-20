@@ -46,6 +46,7 @@ final class FirmwareModel: ObservableObject {
     @Published private(set) var diagnostic: PairDiagnostic?
     @Published private(set) var target: Firmware? = .defaultTarget
     @Published private(set) var pending: PendingInstallation?
+    private var writeIntent: PendingInstallation?
     @Published private(set) var completed: Firmware?
     @Published private(set) var maintenance = false
     @Published private(set) var offer: UpdateOffer?
@@ -202,6 +203,7 @@ final class FirmwareModel: ObservableObject {
     }
 
     private func stopLink(_ text: String, clearInfo: Bool = true) {
+        writeIntent = nil
         offer = nil
         queried = false
         generation = UUID()
@@ -613,6 +615,12 @@ final class FirmwareModel: ObservableObject {
                 confirmed: item,
                 foreground: { [weak self] in
                     self?.foreground == true && self?.session === s
+                }, beforeWrite: { proof in
+                    guard foreground, self.session === s, proof.identified else {
+                        throw TransportError("无法确认原来的两耳，已停止写入。")
+                    }
+                    try ReceiptStore.reserve(proof)
+                    writeIntent = proof
                 }, progress: display)
             try Task.checkCancellation()
             if let radioStep { flow.record(radioStep, .ok, percent: 100) }
@@ -620,7 +628,7 @@ final class FirmwareModel: ObservableObject {
             flow.record(.staging, .ok, percent: 100)
             flow.record(.staged, .ok, percent: 100)
             if !maintenance {
-                guard foreground && self.session === s && tokenAvailable() else {
+                guard foreground && self.session === s && writeIntent != nil else {
                     throw TransportError("安装状态已变化，请重新核对。")
                 }
                 activeStep = .committing
@@ -661,7 +669,7 @@ final class FirmwareModel: ObservableObject {
         }
     }
     func install(_ item: Firmware) {
-        guard let s = session, phase == .staged, item == target, foreground, !pinging, tokenAvailable() else {
+        guard let s = session, phase == .staged, item == target, foreground, !pinging, writeIntent != nil else {
             return
         }
         heartbeat?.cancel()
@@ -673,7 +681,10 @@ final class FirmwareModel: ObservableObject {
     private func submit(_ s: EarbudSession, _ item: Firmware) async throws {
         try await s.install(confirmed: item) { proof in
             guard foreground, self.session === s else { throw TransportError("应用状态已变化。") }
-            try ReceiptStore.reserve(proof)
+            guard writeIntent == proof, try ReceiptStore.load() == proof else {
+                throw TransportError("本次写入记录无法核对，请停止并反馈。")
+            }
+            writeIntent = nil
             pending = proof
         }
         try Task.checkCancellation()

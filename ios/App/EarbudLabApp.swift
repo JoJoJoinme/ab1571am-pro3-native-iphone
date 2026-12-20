@@ -2,12 +2,13 @@ import SwiftUI
 
 @main
 struct EarbudLabApp: App {
+    @State private var showUpdater = EarbudLabApp.reviewPreviousInstall
     var body: some Scene {
         WindowGroup {
-            if Self.reviewPreviousInstall {
-                ContentView()
+            if showUpdater {
+                ContentView(returnToStudio: { showUpdater = false })
             } else {
-                Container().preferredColorScheme(.dark)
+                Container(openUpdater: { showUpdater = true }).preferredColorScheme(.dark)
             }
         }
     }
