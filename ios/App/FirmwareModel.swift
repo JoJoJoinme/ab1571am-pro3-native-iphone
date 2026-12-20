@@ -105,6 +105,7 @@ final class FirmwareModel: ObservableObject {
 
     init() {
         reloadReceipt()
+        Task { await LicenseUse.flush() }
         refreshStatistics()
         #if DEBUG && targetEnvironment(simulator)
             if ProcessInfo.processInfo.arguments.contains("--simulate-pro3-failure") {
@@ -352,6 +353,8 @@ final class FirmwareModel: ObservableObject {
             if let receipt = pending {
                 flow.record(.reboot, target: receipt.target)
                 try await s.verify(receipt)
+                try LicenseUse.markVerified(receipt)
+                Task { await LicenseUse.flush() }
                 try ReceiptStore.verified(receipt)
                 pending = nil
                 completed = receipt.target
@@ -607,9 +610,23 @@ final class FirmwareModel: ObservableObject {
         transition(.connected, "已取消更新，未写入耳机。")
     }
 
-    func write(_ item: Firmware) {
+    func write(_ item: Firmware, code: String) {
         guard let s = session, phase == .prepared, item == target, foreground, tokenAvailable() else { return }
-        perform(.writing, "检查双耳状态", step: .staging) { [self] in
+        perform(.writing, "验证 CDK 授权", step: .package) { [self] in
+            let reservation: LicenseUse
+            do { reservation = try await LicenseUse.reserve(code) }
+            catch {
+                guard self.session === s, !Task.isCancelled else { return }
+                transition(.prepared, error.localizedDescription)
+                return
+            }
+            try Task.checkCancellation()
+            guard self.session === s, foreground, item == target else {
+                throw TransportError("连接已变化，授权待核对。")
+            }
+            activeStep = .staging
+            flow.record(.staging, target: item)
+            transition(.writing, "检查双耳状态")
             radioStep = nil
             try await s.stage(
                 confirmed: item,
@@ -619,6 +636,7 @@ final class FirmwareModel: ObservableObject {
                     guard foreground, self.session === s, proof.identified else {
                         throw TransportError("无法确认原来的两耳，已停止写入。")
                     }
+                    try reservation.bind(proof)
                     try ReceiptStore.reserve(proof)
                     writeIntent = proof
                 }, progress: display)

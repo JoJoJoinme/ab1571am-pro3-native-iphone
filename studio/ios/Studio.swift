@@ -2,6 +2,29 @@ import SwiftUI
 import UIKit
 @preconcurrency import WebKit
 
+final class LicenseEndpoint: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = LicenseEndpoint()
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+    func request(_ payload: [String:String]) async throws -> Data {
+        var request = URLRequest(url: URL(string: "https://www.helious.xyz/pro3/api/cdk")!)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(payload)
+        request.timeoutInterval = 15
+        let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, [200,403,409].contains(http.statusCode),
+              data.count < 2048 else { throw URLError(.badServerResponse) }
+        return data
+    }
+}
+
 #if !EARBUDBUILD
 @main
 struct HeliousStudioApp: App {
@@ -132,6 +155,19 @@ struct Container: UIViewControllerRepresentable {
             replyHandler(nil,"Invalid message");return
         }
         if body["op"] as? String == "ping" {replyHandler("native",nil);return}
+        if body["op"] as? String == "cdk" {
+            guard let payload = body["payload"] as? [String:String],
+                  let action = payload["action"], ["reserve","confirm"].contains(action)
+            else { replyHandler(nil,"Invalid license action"); return }
+            Task { @MainActor in
+                do {
+                    let data = try await LicenseEndpoint.shared.request(payload)
+                    let result = try JSONSerialization.jsonObject(with: data)
+                    replyHandler(result, nil)
+                } catch { replyHandler(nil, "Authorization unavailable") }
+            }
+            return
+        }
         if body["op"] as? String == "share" {
             guard !locked,let name=body["name"] as? String,
                   name.range(of:#"^[^/\\]{1,144}\.(json|txt|png|bin|csv|wav)$"#,options:.regularExpression) != nil,

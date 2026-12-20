@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var reportOpen = false
     @State private var feedback: SupportCase?
     @State private var approveUpdate = false
+    @State private var authorizeTarget: Firmware?
+    @State private var code = ""
     private var waiting: Bool { model.pending != nil || model.journalError }
     private var dark: Bool { colors == .dark }
     private var surface: Color {
@@ -131,14 +133,33 @@ struct ContentView: View {
         }
         .tint(dark ? Color(red: 0.73, green: 0.75, blue: 1) : Color.brand)
         .sheet(isPresented: $guide) { GuideView() }
+        .alert("刷写授权", isPresented: Binding(
+            get: { authorizeTarget != nil },
+            set: { if !$0 { authorizeTarget = nil; code = "" } }
+        ), presenting: authorizeTarget) { target in
+            SecureField("CDK 授权码", text: $code)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+            Button("取消", role: .cancel) { code = "" }
+            Button("验证并继续") {
+                model.write(target, code: code)
+                code = ""
+            }.disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } message: { _ in
+            Text("写入前占用 1 次，双耳复核成功后扣次。中断时请先重连复核。")
+        }
         .alert("升级并重启双耳？", isPresented: $approveUpdate) {
-            Button("取消", role: .cancel) { model.flow.record(.confirm, .cancel) }
+            SecureField("CDK 授权码", text: $code)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+            Button("取消", role: .cancel) { code = ""; model.flow.record(.confirm, .cancel) }
             Button("确认升级") {
                 model.flow.record(.confirm, .ok, percent: 100)
-                model.write(.popup)
-            }
+                model.write(.popup, code: code)
+                code = ""
+            }.disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: {
-            Text("将安装 iPhone 弹窗版 R1。写入双耳并校验后会自动提交安装，不自动备份。部分批次尚未实机验证，请保持连接和亮屏。")
+            Text("CDK 先占用 1 次，双耳复核成功后扣次。将安装 iPhone 弹窗版 R1。写入双耳并校验后会自动提交安装，不自动备份。部分批次尚未实机验证，请保持连接和亮屏。")
         }
         .sheet(item: $feedback) { failure in
             FeedbackView(failure: failure, flow: model.flow, acknowledged: model.submitted)
@@ -159,7 +180,7 @@ struct ContentView: View {
                 awaitingConfirmation = false
                 model.flow.record(.confirm, .ok, percent: 100)
                 approval = nil
-                if request.commit { model.install(request.item) } else { model.write(request.item) }
+                if request.commit { model.install(request.item) } else { authorizeTarget = request.item }
             }
         }
         .onChange(of: model.phase) { next in
