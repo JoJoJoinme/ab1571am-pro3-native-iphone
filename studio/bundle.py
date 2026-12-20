@@ -1,6 +1,6 @@
 """Bundle the reviewed application resources, never external web pages at runtime."""
 from pathlib import Path
-import hashlib, json, re, os, subprocess, time, concurrent.futures
+import hashlib, json, re, os, subprocess, time, concurrent.futures, tempfile
 here=Path(__file__).resolve().parent
 out=here/'ios/Site'
 manifest=json.loads((here/'assets.json').read_text('utf8'))
@@ -18,14 +18,24 @@ def load(item):
             break
     else:
         url='https://www.helious.xyz/pro3/'+name
-        for attempt in range(3):
-            try:
-                blob=subprocess.check_output(['curl','--proto','=https','-fSs','--connect-timeout','12','--max-time','55','--max-filesize','16777216','-A','HeliousStudioBuild/1','--',url])
-                if sha(blob)!=h:raise ValueError('Wrong checksum')
-                break
-            except Exception:
-                if attempt==2:raise
+        with tempfile.TemporaryDirectory() as folder:
+            partial=Path(folder)/'resource.part'
+            for attempt in range(3):
+                result=subprocess.run([
+                    'curl','--proto','=https','-fSs','--connect-timeout','15',
+                    '--max-time','180','--speed-limit','512','--speed-time','25',
+                    '--max-filesize','16777216','--continue-at','-','--output',str(partial),
+                    '-A','HeliousStudioBuild/1','--',url
+                ],timeout=195)
+                if result.returncode==0:
+                    blob=partial.read_bytes()
+                    if sha(blob)==h:
+                        break
+                if result.returncode in (0, 33, 36, 22):
+                    partial.unlink(missing_ok=True)
                 time.sleep(2)
+            else:
+                raise RuntimeError('Unable to verify resource: '+name)
     if name=='index.html':
         text=blob.decode('utf8')
         for src in ('./previous.js','./support-site.mjs'):

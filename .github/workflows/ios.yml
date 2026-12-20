@@ -23,7 +23,7 @@ jobs:
   verify:
     name: Swift tests and unsigned Xcode builds
     runs-on: xcode-27
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,7 +56,7 @@ jobs:
   simulator:
     name: iPhone firmware assistant UI
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       EARBUD_IOS: "27.2"
       EARBUD_COMPACT_DARK: ${{ inputs.compact_dark && '1' || '0' }}
