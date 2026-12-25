@@ -235,7 +235,7 @@ struct Container: UIViewControllerRepresentable {
         const bytes=await r.arrayBuffer();
         const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
         const table=await (await fetch('./official/index.json')).json();
-        return JSON.stringify({secure:isSecureContext,bridge:ping,ble:typeof navigator.bluetooth?.requestDevice==='function',
+        return JSON.stringify({native:window.heliousNative===true,noStore:!document.querySelector("#hel-contact"),secure:isSecureContext,bridge:ping,ble:typeof navigator.bluetooth?.requestDevice==='function',
         hardware:false,identity:main.includes("A3065"),project:text.includes("S865"),
         patch:text.includes("865.10.PATCH"),size:bytes.byteLength,sha256:sum,targets:table.length});
         """

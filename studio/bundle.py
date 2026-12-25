@@ -4,14 +4,14 @@ import hashlib, json, re, os, subprocess, time, concurrent.futures, tempfile
 here=Path(__file__).resolve().parent
 out=here/'ios/Site'
 manifest=json.loads((here/'assets.json').read_text('utf8'))
-assert manifest['source']=='5349e54ca81f546e5c98cb6530e92ad072e793ad'
+assert manifest['source']=='16d3be734ec72af518ba75b1ac79221e4b511bcc'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def load(item):
     name,h=item
     assert re.fullmatch('[A-Za-z0-9_./-]+',name) and '..' not in name and not name.startswith('/')
     path=out/name
     path.parent.mkdir(parents=True,exist_ok=True)
-    for d in [out,here.parent/'community/public',here.parent.parent/'site']:
+    for d in [here/'beta',out,here.parent/'community/public',here.parent.parent/'site']:
         p=d/name
         if p.is_file() and sha(p.read_bytes())==h:
             blob=p.read_bytes()
@@ -37,10 +37,13 @@ def load(item):
             else:
                 raise RuntimeError('Unable to verify resource: '+name)
     if name=='index.html':
+        # Public site scripts and the store entry are not part of internal TestFlight.
         text=blob.decode('utf8')
         for src in ('./previous.js','./support-site.mjs'):
             text=re.sub(r'<script [^>]*src="'+re.escape(src)+r'"></script>', '',text)
-        assert 'support-site.mjs' not in text and 'previous.js' not in text
+        text=re.sub(r'<link rel="stylesheet" href="\./contact-v1\.css">', '', text)
+        text=re.sub(r'(\./cdk\.(?:css|js))\?[^"]+', r'\1', text)
+        assert all(s not in text for s in ('support-site.mjs','previous.js','contact-v1.css','goofish.com'))
         text=re.sub(r'<div id="flowChoice".+?</div>','',text,flags=re.S)
         blob=text.encode('utf-8')
     path.write_bytes(blob)

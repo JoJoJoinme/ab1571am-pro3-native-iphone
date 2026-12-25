@@ -137,7 +137,7 @@ struct ContentView: View {
             get: { authorizeTarget != nil },
             set: { if !$0 { authorizeTarget = nil; code = "" } }
         ), presenting: authorizeTarget) { target in
-            SecureField("CDK 授权码", text: $code)
+            SecureField("免费测试 CDK", text: $code)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
             Button("取消", role: .cancel) { code = "" }
@@ -146,10 +146,10 @@ struct ContentView: View {
                 code = ""
             }.disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: { _ in
-            Text("写入前占用 1 次，双耳复核成功后扣次。中断时请先重连复核。")
+            Text("内测免费，请使用随测试发放的 CDK，无需购买。中断时请先重连复核。")
         }
         .alert("升级并重启双耳？", isPresented: $approveUpdate) {
-            SecureField("CDK 授权码", text: $code)
+            SecureField("免费测试 CDK", text: $code)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
             Button("取消", role: .cancel) { code = ""; model.flow.record(.confirm, .cancel) }
@@ -159,7 +159,7 @@ struct ContentView: View {
                 code = ""
             }.disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: {
-            Text("CDK 先占用 1 次，双耳复核成功后扣次。将安装 iPhone 弹窗版 R1。写入双耳并校验后会自动提交安装，不自动备份。部分批次尚未实机验证，请保持连接和亮屏。")
+            Text("内测免费，请使用随测试发放的 CDK。将安装 iPhone 弹窗版 R1。写入双耳并校验后会自动提交安装，不自动备份。部分批次尚未实机验证，请保持连接和亮屏。")
         }
         .sheet(item: $feedback) { failure in
             FeedbackView(failure: failure, flow: model.flow, acknowledged: model.submitted)

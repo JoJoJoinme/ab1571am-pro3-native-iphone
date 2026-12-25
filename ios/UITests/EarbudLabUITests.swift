@@ -47,6 +47,8 @@ final class EarbudLabUITests: XCTestCase {
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "865.10.PATCH", "865.10.PATCH")
         ).firstMatch
         XCTAssertTrue(catalog.waitForExistence(timeout: 45))
+        XCTAssertFalse(app.links["闲鱼咨询 iOS 客户端"].exists)
+        XCTAssertFalse(app.links["Ask about iOS on Xianyu"].exists)
         capture(app, "08 Studio firmware")
     }
 

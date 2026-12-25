@@ -1,0 +1,11 @@
+dialog.hel-cdk{position:fixed;margin:auto;border:1px solid #cbd5e1;border-radius:20px;padding:24px;width:min(420px,92vw);box-sizing:border-box;background:#fff;color:#19253c;box-shadow:0 20px 64px #0003;font:15px/1.6 system-ui;text-align:left}
+.hel-cdk::backdrop{background:#0f172a99}
+.hel-cdk h2{font:700 22px/1.3 system-ui;margin:0 0 12px}
+.hel-cdk p{margin:10px 0;color:#475569}
+.hel-cdk input{display:block;box-sizing:border-box;font-size:16px;padding:10px;width:100%;color:#111827;background:#f8fafc;border:1px solid #94a3b8;border-radius:9px;margin-top:6px}
+.hel-cdk div{display:flex;justify-content:end;gap:8px}
+.hel-cdk button{background:#e2e8f0;font:600 15px system-ui;color:#26354c;padding:12px 16px;border-radius:10px;border:none;cursor:pointer}
+.hel-cdk button[type=submit]{background:#4338ca;color:white}
+.hel-cdk button[hidden]{display:none}
+.hel-cdk button:disabled{opacity:.5}
+.hel-cdk [role=status]{min-height:24px;color:#a53422}

@@ -278,7 +278,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
-				MARKETING_VERSION = 1.14.1;
+				MARKETING_VERSION = 1.21.1;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) EARBUDBUILD";
 				PRODUCT_BUNDLE_IDENTIFIER = xyz.helious.earbudlab;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -303,7 +303,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
-				MARKETING_VERSION = 1.14.1;
+				MARKETING_VERSION = 1.21.1;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) EARBUDBUILD";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(EARBUD_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
