@@ -5,7 +5,7 @@ cd studio
 mkdir -p build/logs
 OUT="$PWD/build"
 xcodebuild -version | tee build/logs/toolchain.txt
-test "$(xcrun --sdk iphoneos --show-sdk-version)" = 27.2
+test "$(xcrun --sdk iphoneos --show-sdk-version)" = 26.5
 plutil -lint ios/Info.plist
 plutil -lint ios/HeliousStudio.xcodeproj/project.pbxproj
 for mode in Release Debug; do
@@ -19,7 +19,7 @@ for mode in Release Debug; do
   app="$OUT/$mode/HeliousStudio.app"
   test -x "$app/HeliousStudio" && test -s "$app/Bridge.js" && test -s "$app/Site/index.html"
   test ! -f "$app/embedded.mobileprovision"
-  test "$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$app/Info.plist")" = "${sdk}27.2"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$app/Info.plist")" = "${sdk}26.5"
   /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist" | grep -E '^16[.]0([.]0)?$'
   file "$app/HeliousStudio"
   if [ "$mode" = Release ];then

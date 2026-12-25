@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
 
 jobs:
   verify:
     name: Swift tests and unsigned Xcode builds
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,10 +55,10 @@ jobs:
           retention-days: 14
   simulator:
     name: iPhone firmware assistant UI
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     env:
-      EARBUD_IOS: "27.2"
+      EARBUD_IOS: "26.5"
       EARBUD_COMPACT_DARK: ${{ inputs.compact_dark && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

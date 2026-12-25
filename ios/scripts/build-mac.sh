@@ -7,7 +7,7 @@ out="${EARBUD_DERIVED_DATA:-$PWD/.build/DerivedData}"
 xcodebuild -version
 sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
 echo "iPhoneOS SDK $sdk_version"
-[[ "$sdk_version" == 27.2 ]] || { echo 'Select Xcode 27.2 with DEVELOPER_DIR.' >&2; exit 1; }
+[[ "$sdk_version" == 26.5 ]] || { echo 'Select Xcode 26.5 with DEVELOPER_DIR.' >&2; exit 1; }
 plutil -lint Config/Info.plist
 xcrun swift test --package-path Core
 for config in Debug Release; do
